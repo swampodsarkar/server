@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f172a">
+<meta name="description" content="Track your NESCO & DESCO prepaid electricity accounts">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noodp, notranslate, noimageindex">
+<meta http-equiv="X-Robots-Tag" content="noindex, nofollow">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta http-equiv="X-Frame-Options" content="DENY">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' https:; img-src 'self' https: data:; font-src 'self' https:;">
+<link rel="manifest" href="/static/manifest.json">
+<link rel="apple-touch-icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQdVBwERh9-O9CcmPCt5cl8K8f74UfQMUGNhiQOOxqWlw&s=10">
+<link rel="icon" type="image/png" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQdVBwERh9-O9CcmPCt5cl8K8f74UfQMUGNhiQOOxqWlw&s=10">
+<title>Prepaid Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root {
+    --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --text2: #334155; --text3: #64748b;
+    --border: #e2e8f0; --border2: #f1f5f9; --input-bg: #ffffff; --hover: #f8fafc;
+    --accent: #2563eb; --accent2: #1d4ed8; --accent-light: #dbeafe;
+    --grad1: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+    --grad2: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+    --grad3: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.08), 0 2px 4px -1px rgba(0,0,0,0.04);
+    --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.06);
+    --shadow-xl: 0 20px 40px -10px rgba(0,0,0,0.15);
+    --radius: 14px; --radius-sm: 10px; --radius-xs: 8px;
+    --nesco: #2563eb; --desco: #7c3aed; --bpdb: #ea580c;
+}
+[data-theme="dark"] {
+    --bg: #0b1120; --card: #151d2e; --text: #f1f5f9; --text2: #94a3b8; --text3: #64748b;
+    --border: #1e293b; --border2: #1e293b; --input-bg: #0f172a; --hover: #1a2438;
+    --accent: #3b82f6; --accent2: #2563eb; --accent-light: #1e3a5f;
+    --grad1: linear-gradient(135deg, #0b1120 0%, #151d2e 50%, #1e293b 100%);
+    --shadow: 0 1px 3px rgba(0,0,0,0.3); --shadow-md: 0 4px 6px rgba(0,0,0,0.3);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.4); --shadow-xl: 0 20px 40px rgba(0,0,0,0.5);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    background: var(--bg); min-height: 100vh; color: var(--text);
+    transition: background 0.4s, color 0.4s;
+}
+.hidden { display: none !important; }
+
+/* ===== LOGIN ===== */
+.login-page {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: var(--grad1); position: relative; overflow: hidden; padding: 20px;
+}
+.login-page::before {
+    content: ''; position: absolute; width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(37,99,235,0.15) 0%, transparent 70%);
+    top: -200px; right: -200px; border-radius: 50%;
+}
+.login-page::after {
+    content: ''; position: absolute; width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(124,58,237,0.1) 0%, transparent 70%);
+    bottom: -200px; left: -200px; border-radius: 50%;
+}
+.login-card {
+    background: var(--card); border-radius: 24px; padding: 44px 40px;
+    width: 460px; max-width: 100%; position: relative; z-index: 1;
+    box-shadow: var(--shadow-xl); border: 1px solid var(--border);
+}
+.login-brand { text-align: center; margin-bottom: 32px; }
+.login-brand .logo {
+    width: 72px; height: 72px; border-radius: 18px; margin: 0 auto 16px;
+    background: white; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 24px rgba(37,99,235,0.2); overflow: hidden; border: 2px solid var(--border);
+}
+.login-brand .logo img { width: 100%; height: 100%; object-fit: cover; }
+.provider-card .p-icon { width: 44px; height: 44px; border-radius: 10px; margin: 0 auto 6px; overflow: hidden; background: white; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1px solid var(--border); }
+.provider-card .p-icon img { width: 100%; height: 100%; object-fit: cover; }
+.dash-brand .logo-sm img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.login-brand h1 { font-size: 24px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+.login-brand p { font-size: 13px; color: var(--text3); margin-top: 4px; }
+.provider-cards { display: flex; gap: 10px; margin-bottom: 24px; }
+.provider-card {
+    flex: 1; padding: 14px 8px; border-radius: var(--radius-sm); text-align: center;
+    border: 2px solid var(--border); cursor: pointer; transition: all 0.25s;
+    background: var(--card); position: relative; overflow: hidden;
+}
+.provider-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    opacity: 0; transition: opacity 0.25s;
+}
+.provider-card:hover { border-color: var(--text3); transform: translateY(-2px); }
+.provider-card.active { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.provider-card.active::before { opacity: 1; }
+.provider-card[data-p="nesco"]::before { background: var(--nesco); }
+.provider-card[data-p="desco"]::before { background: var(--desco); }
+.provider-card[data-p="bpdb"]::before { background: var(--bpdb); }
+.provider-card.active[data-p="nesco"] { border-color: var(--nesco); background: #eff6ff; }
+.provider-card.active[data-p="desco"] { border-color: var(--desco); background: #f5f3ff; }
+.provider-card.active[data-p="bpdb"] { border-color: var(--bpdb); background: #fff7ed; }
+[data-theme="dark"] .provider-card.active[data-p="nesco"] { background: #172554; }
+[data-theme="dark"] .provider-card.active[data-p="desco"] { background: #2e1065; }
+[data-theme="dark"] .provider-card.active[data-p="bpdb"] { background: #431407; }
+.provider-card .p-icon { font-size: 24px; margin-bottom: 4px; }
+.provider-card .p-name { font-size: 12px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; }
+.input-group { margin-bottom: 14px; }
+.input-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.input-field {
+    width: 100%; padding: 12px 16px; border: 2px solid var(--border); border-radius: var(--radius-xs);
+    font-size: 15px; font-family: inherit; background: var(--input-bg); color: var(--text);
+    outline: none; transition: all 0.2s;
+}
+.input-field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+.input-field::placeholder { color: var(--text3); }
+.btn {
+    width: 100%; padding: 13px; border: none; border-radius: var(--radius-xs);
+    font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer;
+    transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-primary { background: var(--grad2); color: white; }
+.btn-primary:hover { box-shadow: 0 8px 20px rgba(37,99,235,0.35); transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+.login-footer { text-align: center; margin-top: 20px; }
+.login-footer label { font-size: 12px; color: var(--text3); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.login-error {
+    margin-top: 12px; padding: 10px 14px; border-radius: var(--radius-xs); font-size: 13px;
+    background: #fef2f2; color: #dc2626; display: none; border: 1px solid #fecaca;
+}
+[data-theme="dark"] .login-error { background: #450a0a; color: #fca5a5; border-color: #7f1d1d; }
+.theme-toggle {
+    position: absolute; top: 16px; right: 16px; width: 40px; height: 40px;
+    border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.1);
+    color: white; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s; z-index: 2;
+}
+.theme-toggle:hover { background: rgba(255,255,255,0.2); }
+
+/* ===== DASHBOARD ===== */
+.dash-header {
+    background: var(--card); border-bottom: 1px solid var(--border); padding: 16px 0;
+    position: sticky; top: 0; z-index: 100; backdrop-filter: blur(12px);
+    background: rgba(255,255,255,0.85);
+}
+[data-theme="dark"] .dash-header { background: rgba(11,17,32,0.85); }
+.dash-header-inner {
+    max-width: 920px; margin: 0 auto; padding: 0 20px;
+    display: flex; justify-content: space-between; align-items: center;
+}
+.dash-brand { display: flex; align-items: center; gap: 12px; }
+.dash-brand .logo-sm {
+    width: 38px; height: 38px; border-radius: 10px; background: var(--grad2);
+    display: flex; align-items: center; justify-content: center; font-size: 16px; color: white;
+}
+.dash-brand h2 { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+.dash-brand h2 span { color: var(--accent); }
+.dash-actions { display: flex; align-items: center; gap: 8px; }
+.pill {
+    padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    background: var(--accent-light); color: var(--accent); letter-spacing: 0.3px;
+}
+.dash-btn {
+    padding: 7px 14px; border-radius: var(--radius-xs); border: 1px solid var(--border);
+    background: var(--card); color: var(--text2); font-size: 12px; font-weight: 600;
+    font-family: inherit; cursor: pointer; transition: all 0.2s;
+}
+.dash-btn:hover { background: var(--hover); border-color: var(--text3); }
+.container { max-width: 920px; margin: 0 auto; padding: 24px 20px; }
+
+/* Settings strip */
+.settings-strip {
+    background: var(--card); border-radius: var(--radius); padding: 16px 20px;
+    box-shadow: var(--shadow); margin-bottom: 20px; display: flex; gap: 24px;
+    flex-wrap: wrap; align-items: center; border: 1px solid var(--border);
+}
+.setting-item { display: flex; align-items: center; gap: 8px; }
+.setting-item label { font-size: 12px; font-weight: 600; color: var(--text3); white-space: nowrap; }
+.setting-item select, .setting-item input[type="number"] {
+    padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-xs);
+    font-size: 12px; font-family: inherit; background: var(--input-bg); color: var(--text);
+    outline: none;
+}
+.badge {
+    padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;
+}
+.badge-green { background: #dcfce7; color: #166534; }
+.badge-gray { background: var(--border2); color: var(--text3); }
+[data-theme="dark"] .badge-green { background: #14532d; color: #86efac; }
+
+/* Action buttons */
+.action-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px; margin-bottom: 20px;
+}
+.action-btn {
+    background: var(--card); border: 1px solid var(--border); padding: 18px 12px;
+    border-radius: var(--radius); text-align: center; cursor: pointer;
+    transition: all 0.25s; position: relative; overflow: hidden;
+}
+.action-btn::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+    background: var(--accent); opacity: 0; transition: opacity 0.25s;
+}
+.action-btn:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.action-btn.active { border-color: var(--accent); background: var(--accent-light); }
+.action-btn.active::after { opacity: 1; }
+.action-btn .a-icon { font-size: 24px; margin-bottom: 6px; }
+.action-btn .a-label { font-size: 12px; font-weight: 700; color: var(--text2); }
+
+/* Result panel */
+.result-panel {
+    background: var(--card); border-radius: var(--radius); border: 1px solid var(--border);
+    overflow: hidden; box-shadow: var(--shadow); display: none;
+    animation: slideUp 0.3s ease;
+}
+.result-panel.visible { display: block; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.result-bar {
+    padding: 14px 22px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+}
+.result-bar .r-icon { font-size: 18px; }
+.result-bar .r-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.result-content { padding: 20px 22px; overflow-x: auto; min-height: 80px; }
+
+/* Balance hero */
+.bal-hero { text-align: center; padding: 48px 20px; }
+.bal-hero .amount {
+    font-size: 58px; font-weight: 800; background: var(--grad2);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; line-height: 1;
+}
+.bal-hero .label { font-size: 14px; color: var(--text3); font-weight: 600; margin-top: 8px; }
+.bal-meta { display: flex; justify-content: center; gap: 16px; margin-top: 20px; }
+.bal-meta .meta-chip {
+    padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 600;
+    background: var(--border2); color: var(--text3);
+}
+
+/* Tables */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th {
+    text-align: left; padding: 10px 14px; background: var(--border2);
+    font-size: 11px; font-weight: 700; color: var(--text3); text-transform: uppercase;
+    letter-spacing: 0.5px; border-bottom: 2px solid var(--border);
+}
+.data-table td { padding: 11px 14px; border-bottom: 1px solid var(--border); color: var(--text); }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--hover); }
+.status-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 700;
+}
+.status-ok { background: #dcfce7; color: #166534; }
+[data-theme="dark"] .status-ok { background: #14532d; color: #86efac; }
+
+/* States */
+.state-msg { text-align: center; padding: 52px 20px; color: var(--text3); }
+.state-msg .s-icon { font-size: 40px; margin-bottom: 10px; }
+.state-msg p { font-size: 14px; }
+.state-error { color: #dc2626; }
+.state-error .s-icon { color: #fca5a5; }
+.loader { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 52px 0; color: var(--text3); font-size: 13px; font-weight: 600; }
+.spinner {
+    width: 22px; height: 22px; border: 3px solid var(--border);
+    border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.chart-box { position: relative; height: 300px; padding: 8px 0; }
+
+/* Toast */
+.toast-wrap { position: fixed; bottom: 24px; right: 24px; z-index: 9999; }
+.toast {
+    padding: 14px 20px; border-radius: var(--radius-sm); color: white;
+    font-size: 13px; font-weight: 600; box-shadow: var(--shadow-lg);
+    transform: translateY(20px); opacity: 0; transition: all 0.35s;
+    display: flex; align-items: center; gap: 8px; margin-top: 8px;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast-ok { background: #059669; }
+.toast-warn { background: #d97706; }
+.toast-err { background: #dc2626; }
+.toast-info { background: #2563eb; }
+footer.dash-footer { text-align: center; padding: 24px; color: var(--text3); font-size: 11px; }
+
+/* Mobile */
+@media (max-width: 600px) {
+    .login-card { padding: 32px 24px; }
+    .login-brand h1 { font-size: 20px; }
+    .provider-cards { gap: 6px; }
+    .provider-card { padding: 10px 4px; }
+    .provider-card .p-name { font-size: 10px; }
+    .action-grid { grid-template-columns: repeat(2, 1fr); }
+    .bal-hero .amount { font-size: 42px; }
+    .settings-strip { gap: 14px; }
+    .dash-header-inner { flex-direction: column; gap: 10px; }
+}
+@media (hover:none) and (pointer:coarse) {
+    .btn, .action-btn, .provider-card, .dash-btn { min-height: 44px; }
+    .input-field { min-height: 48px; font-size: 16px; }
+}
+@supports(padding:env(safe-area-inset-bottom)) {
+    .login-page { padding-bottom: env(safe-area-inset-bottom); }
+    .container { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div class="login-page" id="loginPage">
+    <button class="theme-toggle" onclick="toggleDarkMode()" id="themeBtnLogin">🌙</button>
+    <div class="login-card">
+        <div class="login-brand">
+            <div class="logo">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQdVBwERh9-O9CcmPCt5cl8K8f74UfQMUGNhiQOOxqWlw&s=10" alt="Prepaid Manager">
+            </div>
+            <h1>Prepaid Manager</h1>
+            <p>Track your electricity account</p>
+        </div>
+
+        <div class="provider-cards">
+            <div class="provider-card active" data-p="nesco" onclick="selectProvider('nesco')">
+                <div class="p-icon">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTOJTvpXn_kITLE-iQgVP7dypaAFdrZpTEJIjYBORTRIQ&s=10" alt="NESCO">
+                </div>
+                <div class="p-name">NESCO</div>
+            </div>
+            <div class="provider-card" data-p="desco" onclick="selectProvider('desco')">
+                <div class="p-icon">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQdVBwERh9-O9CcmPCt5cl8K8f74UfQMUGNhiQOOxqWlw&s=10" alt="DESCO">
+                </div>
+                <div class="p-name">DESCO</div>
+            </div>
+        </div>
+
+        <!-- NESCO / DESCO -->
+        <div id="loginNescoDesco">
+            <div class="input-group">
+                <label>Account Number</label>
+                <input type="text" class="input-field" id="loginInput" placeholder="Enter your account number" maxlength="12" autofocus>
+            </div>
+            <button class="btn btn-primary" id="loginBtn" onclick="doLogin()">
+                <span>Sign In</span> →
+            </button>
+        </div>
+
+        <div class="login-error" id="loginError"></div>
+        <div class="login-footer">
+            <label><input type="checkbox" id="rememberMe" checked> Remember this account</label>
+        </div>
+    </div>
+</div>
+
+<!-- ===== DASHBOARD ===== -->
+<div id="dashboardPage" class="hidden">
+    <div class="dash-header">
+        <div class="dash-header-inner">
+            <div class="dash-brand">
+                <div class="logo-sm">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQdVBwERh9-O9CcmPCt5cl8K8f74UfQMUGNhiQOOxqWlw&s=10" alt="Logo">
+                </div>
+                <h2><span id="headerProvider">NESCO</span> Prepaid</h2>
+            </div>
+            <div class="dash-actions">
+                <span class="pill" id="headerAccount"></span>
+                <button class="dash-btn" onclick="toggleDarkMode()" id="themeBtnDash">🌙</button>
+                <button class="dash-btn" onclick="doLogout()">Sign Out</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="settings-strip">
+            <div class="setting-item">
+                <label>Auto Refresh</label>
+                <select id="autoInterval" onchange="updateAutoRefresh()">
+                    <option value="0">Off</option>
+                    <option value="60">1 min</option>
+                    <option value="180">3 min</option>
+                    <option value="300">5 min</option>
+                    <option value="600">10 min</option>
+                </select>
+                <span id="autoBadge" class="badge badge-gray">Off</span>
+            </div>
+            <div class="setting-item">
+                <label>Low Balance Alert</label>
+                <input type="number" id="alertThreshold" value="100" min="0" style="width:72px" onchange="saveSettings()">
+                <span style="font-size:11px;color:var(--text3)">BDT</span>
+            </div>
+        </div>
+
+        <div class="action-grid" id="actionGrid"></div>
+
+        <div class="result-panel visible" id="resultCard">
+            <div class="result-bar" id="resultHeader">
+                <span class="r-icon">💰</span>
+                <span class="r-title">Account Balance</span>
+            </div>
+            <div class="result-content" id="resultBody">
+                <div class="state-msg"><div class="s-icon">👆</div><p>Select an action to view your data</p></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="dash-footer">Prepaid Manager — Not an official product</footer>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+let autoTimer=null, lastBalance=null, consumptionData=null, chartInstance=null, loggedIn=false, currentProvider='nesco';
+
+const labels={balance:{icon:'💰',title:'Account Balance'},customer:{icon:'👤',title:'Customer Information'},recharge:{icon:'🔄',title:'Recharge History'},consumption:{icon:'📊',title:'Monthly Consumption'},chart:{icon:'📈',title:'Usage Chart'}};
+const providerButtons={nesco:[{cmd:'balance',icon:'💰',label:'Balance'},{cmd:'customer',icon:'👤',label:'Customer Info'},{cmd:'recharge',icon:'🔄',label:'Recharge'},{cmd:'consumption',icon:'📊',label:'Usage'},{cmd:'chart',icon:'📈',label:'Chart'}],desco:[{cmd:'balance',icon:'💰',label:'Balance'},{cmd:'customer',icon:'👤',label:'Customer Info'},{cmd:'recharge',icon:'🔄',label:'Recharge'},{cmd:'consumption',icon:'📊',label:'Usage'},{cmd:'chart',icon:'📈',label:'Chart'}]};
+
+function buildGrid(){
+    const g=document.getElementById('actionGrid');
+    const b=providerButtons[currentProvider]||providerButtons.nesco;
+    g.innerHTML=b.map((x,i)=>`<div class="action-btn${i===0?' active':''}" onclick="fetchData('${x.cmd}')" data-cmd="${x.cmd}"><div class="a-icon">${x.icon}</div><div class="a-label">${x.label}</div></div>`).join('');
+}
+
+// Theme
+function initTheme(){const t=localStorage.getItem('pm_theme')||'light';document.documentElement.setAttribute('data-theme',t);setThemeIcon(t);}
+function toggleDarkMode(){const c=document.documentElement.getAttribute('data-theme'),n=c==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);localStorage.setItem('pm_theme',n);setThemeIcon(n);}
+function setThemeIcon(t){const icon=t==='dark'?'☀️':'🌙';document.querySelectorAll('.theme-toggle, .dash-btn').forEach(b=>{if(b.id==='themeBtnDash'||b.id==='themeBtnLogin')b.textContent=icon;});}
+initTheme();
+
+// Toast
+function toast(msg,type='info'){const w=document.getElementById('toastWrap'),t=document.createElement('div');t.className=`toast toast-${type}`;t.innerHTML=msg;w.appendChild(t);requestAnimationFrame(()=>t.classList.add('show'));setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),400);},3500);}
+
+// Provider
+function selectProvider(p){
+    currentProvider=p;
+    document.querySelectorAll('.provider-card').forEach(c=>c.classList.remove('active'));
+    document.querySelector(`.provider-card[data-p="${p}"]`).classList.add('active');
+    document.getElementById('loginError').style.display='none';
+    buildGrid();
+}
+
+// Login
+function checkAutoLogin(){
+    const s=localStorage.getItem('pm_account'),sp=localStorage.getItem('pm_provider')||'nesco';
+    if(s&&/^\d+$/.test(s)){currentProvider=sp;selectProvider(sp);enterDash(s,sp);}
+}
+function doLogin(){
+    const num=document.getElementById('loginInput').value.trim(),e=document.getElementById('loginError');
+    if(!num||!/^\d+$/.test(num)){e.textContent='Enter a valid account number';e.style.display='block';return;}
+    e.style.display='none';
+    const b=document.getElementById('loginBtn');b.disabled=true;b.innerHTML='<span>Checking...</span>';
+    fetch(`/api/${currentProvider}/balance?customer=${num}`).then(r=>r.json()).then(j=>{
+        if(j.ok){if(document.getElementById('rememberMe').checked){localStorage.setItem('pm_account',num);localStorage.setItem('pm_provider',currentProvider);}enterDash(num,currentProvider);}
+        else{e.textContent='Account not found';e.style.display='block';b.disabled=false;b.innerHTML='<span>Sign In</span> →';}
+    }).catch(()=>{e.textContent='Server not reachable';e.style.display='block';b.disabled=false;b.innerHTML='<span>Sign In</span> →';});
+}
+function enterDash(num,p){
+    loggedIn=true;currentProvider=p||'nesco';
+    document.getElementById('loginPage').classList.add('hidden');
+    document.getElementById('dashboardPage').classList.remove('hidden');
+    document.getElementById('headerAccount').textContent=num;
+    document.getElementById('headerProvider').textContent=currentProvider.toUpperCase();
+    buildGrid();loadSettings();updateAutoRefresh();fetchData('balance');
+}
+function doLogout(){
+    loggedIn=false;lastBalance=null;consumptionData=null;
+    ['pm_account','pm_provider'].forEach(k=>localStorage.removeItem(k));
+    if(autoTimer){clearInterval(autoTimer);autoTimer=null;}
+    document.getElementById('loginPage').classList.remove('hidden');
+    document.getElementById('dashboardPage').classList.add('hidden');
+    document.getElementById('loginInput').value='';
+    document.getElementById('loginBtn').disabled=false;
+    document.getElementById('loginBtn').innerHTML='<span>Sign In</span> →';
+    document.getElementById('loginError').style.display='none';
+    selectProvider('nesco');
+}
+document.getElementById('loginInput').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+// Settings
+function getCustomer(){return document.getElementById('headerAccount').textContent.trim();}
+function updateAutoRefresh(){
+    const s=parseInt(document.getElementById('autoInterval').value);
+    if(autoTimer){clearInterval(autoTimer);autoTimer=null;}
+    if(s>0&&loggedIn){autoTimer=setInterval(()=>fetchData('balance',true),s*1000);document.getElementById('autoBadge').textContent=s+'s';document.getElementById('autoBadge').className='badge badge-green';}
+    else{document.getElementById('autoBadge').textContent='Off';document.getElementById('autoBadge').className='badge badge-gray';}
+    saveSettings();
+}
+function saveSettings(){localStorage.setItem('pm_settings',JSON.stringify({autoInterval:document.getElementById('autoInterval').value,alertThreshold:document.getElementById('alertThreshold').value}));}
+function loadSettings(){try{const s=JSON.parse(localStorage.getItem('pm_settings')||'{}');if(s.autoInterval)document.getElementById('autoInterval').value=s.autoInterval;if(s.alertThreshold)document.getElementById('alertThreshold').value=s.alertThreshold;}catch{};}
+
+// Notifications
+function checkNotif(){if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();}
+function sendAlert(b){if('Notification' in window&&Notification.permission==='granted')new Notification('Low Balance!',{body:`Balance: ${b} BDT`});toast(`⚠️ Low Balance: ${b} BDT`,'warn');}
+
+// Fetch
+async function fetchData(cmd,silent=false){
+    if(!loggedIn)return;const c=getCustomer();if(!c)return;
+    if(cmd==='chart'){
+        if(consumptionData&&consumptionData.rows&&consumptionData.rows.length>0){renderChart(consumptionData);resultHeader().innerHTML='<span class="r-icon">📈</span><span class="r-title">Usage Chart</span>';resultCard().classList.add('visible');}
+        else{await fetchData('consumption');if(consumptionData&&consumptionData.rows&&consumptionData.rows.length>0){renderChart(consumptionData);resultHeader().innerHTML='<span class="r-icon">📈</span><span class="r-title">Usage Chart</span>';resultCard().classList.add('visible');}}
+        return;
+    }
+    setActiveBtn(cmd);resultHeader().innerHTML=`<span class="r-icon">${labels[cmd].icon}</span><span class="r-title">${labels[cmd].title}</span>`;
+    if(!silent)showLoader();
+    try{
+        let url=`/api/${currentProvider}/${cmd}?customer=${c}`;
+        const r=await fetch(url),j=await r.json();
+        if(!j.ok){if(!silent)resultBody().innerHTML=`<div class="state-msg state-error"><div class="s-icon">❌</div><p>${j.error||'Error'}</p></div>`;return;}
+        if(cmd==='consumption')consumptionData=j.data;
+        if(cmd==='balance'){const b=parseFloat(j.data)||0,th=parseFloat(document.getElementById('alertThreshold').value)||100;if(lastBalance!==null&&b<th&&b!==lastBalance)sendAlert(b);lastBalance=b;}
+        if(!silent)renderResult(cmd,j.data);
+    }catch{if(!silent)resultBody().innerHTML='<div class="state-msg state-error"><div class="s-icon">📡</div><p>Network error</p></div>';}
+}
+function resultCard(){return document.getElementById('resultCard');}
+function resultHeader(){return document.getElementById('resultHeader');}
+function resultBody(){return document.getElementById('resultBody');}
+function showLoader(){resultBody().innerHTML='<div class="loader"><div class="spinner"></div> Loading...</div>';resultCard().classList.add('visible');}
+function setActiveBtn(cmd){document.querySelectorAll('.action-btn').forEach(b=>{b.classList.toggle('active',b.dataset.cmd===cmd);});}
+
+// Render
+function renderResult(cmd,data){
+    if(cmd==='balance'){
+        const a=data||'N/A',now=new Date().toLocaleTimeString();
+        resultBody().innerHTML=`<div class="bal-hero"><div class="amount">${a}</div><div class="label">BDT Available Balance</div><div class="bal-meta"><span class="meta-chip">Account: ${getCustomer()}</span><span class="meta-chip">Updated: ${now}</span></div></div>`;
+        resultCard().classList.add('visible');return;
+    }
+    if(!data||!data.rows||data.rows.length===0){resultBody().innerHTML='<div class="state-msg"><div class="s-icon">📭</div><p>No data found</p></div>';resultCard().classList.add('visible');return;}
+    let h=data.headers,r=data.rows,t='<table class="data-table"><thead><tr>';
+    h.forEach(x=>{t+=`<th>${x}</th>`;});t+='</tr></thead><tbody>';
+    r.forEach(row=>{t+='<tr>';row.forEach((v,i)=>{let val=v;if(h[i]&&h[i].toLowerCase()==='status')val=`<span class="status-pill status-ok">${v}</span>`;t+=`<td>${val}</td>`;});t+='</tr>';});
+    t+='</tbody></table>';resultBody().innerHTML=t;resultCard().classList.add('visible');
+}
+
+// Chart
+function renderChart(data){
+    if(!data||!data.rows||data.rows.length===0){resultBody().innerHTML='<div class="state-msg"><div class="s-icon">📊</div><p>No data</p></div>';return;}
+    let months,usage,recharges;
+    if(currentProvider==='desco'){months=data.rows.map(r=>r[0]||'').reverse();usage=data.rows.map(r=>parseFloat(r[1])||0).reverse();recharges=data.rows.map(r=>parseFloat(r[2])||0).reverse();}
+    else{months=data.rows.map(r=>r[1]||'').reverse();usage=data.rows.map(r=>parseFloat(r[4])||0).reverse();recharges=data.rows.map(r=>parseFloat(r[2])||0).reverse();}
+    resultBody().innerHTML='<div class="chart-box"><canvas id="usageChart"></canvas></div>';resultCard().classList.add('visible');
+    if(chartInstance)chartInstance.destroy();
+    const ctx=document.getElementById('usageChart').getContext('2d'),dk=document.documentElement.getAttribute('data-theme')==='dark';
+    chartInstance=new Chart(ctx,{type:'bar',data:{labels:months,datasets:[{label:'Usage',data:usage,backgroundColor:dk?'rgba(59,130,246,0.5)':'rgba(37,99,235,0.6)',borderRadius:6},{label:'Recharge',data:recharges,backgroundColor:dk?'rgba(16,185,129,0.5)':'rgba(5,150,105,0.6)',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:dk?'#94a3b8':'#475569',font:{weight:'600',size:12}}}},scales:{x:{ticks:{color:dk?'#64748b':'#94a3b8',font:{size:11}},grid:{color:dk?'#1e293b':'#f1f5f9'}},y:{ticks:{color:dk?'#64748b':'#94a3b8'},grid:{color:dk?'#1e293b':'#f1f5f9'}}}}});
+}
+
+checkAutoLogin();checkNotif();
+
+// ===== PWA =====
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/static/sw.js').catch(()=>{});}
+
+// ===== SECURITY =====
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('selectstart',e=>e.preventDefault());
+document.addEventListener('copy',e=>e.preventDefault());
+document.addEventListener('cut',e=>e.preventDefault());
+document.addEventListener('paste',e=>e.preventDefault());
+document.addEventListener('dragstart',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+    if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&(e.key==='I'||e.key==='i'||e.key==='J'||e.key==='j'))||(e.ctrlKey&&(e.key==='u'||e.key==='U'||e.key==='s'||e.key==='S')))e.preventDefault();
+});
+document.addEventListener('keyup',e=>{
+    if(e.key==='PrintScreen'){navigator.clipboard.writeText('');alert('Screenshot blocked');}
+});
+(function(){
+    const t=document.createElement('div');
+    t.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;pointer-events:none;';
+    document.body.appendChild(t);
+    document.addEventListener('keydown',e=>{
+        if(e.key==='PrintScreen'){
+            t.style.background='white';
+            setTimeout(()=>t.style.background='transparent',100);
+        }
+    });
+})();
+</script>
+</body>
+</html>

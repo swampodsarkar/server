@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">127.0.0.1</domain>
+        <domain includeSubdomains="true">localhost</domain>
+        <domain includeSubdomains="true">customer.nesco.gov.bd</domain>
+        <domain includeSubdomains="true">prepaid.desco.org.bd</domain>
+        <domain includeSubdomains="true">202.51.186.182</domain>
+    </domain-config>
+</network-security-config>

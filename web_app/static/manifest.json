@@ -1,0 +1,14 @@
+{
+    "name": "Prepaid Manager — NESCO / DESCO",
+    "short_name": "Prepaid",
+    "description": "Track your NESCO & DESCO prepaid electricity accounts",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#0f172a",
+    "theme_color": "#2563eb",
+    "orientation": "portrait",
+    "icons": [
+        { "src": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQdVBwERh9-O9CcmPCt5cl8K8f74UfQMUGNhiQOOxqWlw&s=10", "sizes": "192x192", "type": "image/png" },
+        { "src": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQdVBwERh9-O9CcmPCt5cl8K8f74UfQMUGNhiQOOxqWlw&s=10", "sizes": "512x512", "type": "image/png" }
+    ]
+}
